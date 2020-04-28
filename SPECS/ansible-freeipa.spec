@@ -5,22 +5,28 @@
 
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
-Version: 0.1.6
-Release: 4%{?dist}
+Version: 0.1.8
+Release: 3%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
 Source: https://github.com/freeipa/ansible-freeipa/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
-Patch1: ansible-freeipa-0.1.6-gen_module_docs-drop-key-dirserv_cert_files.patch
-Patch2: ansible-freeipa-0.1.6-ipatopologysegment-command-suffix-e4497c18_rhbz#1733547.patch
-Patch3: ansible-freeipa-0.1.6-ipatopologysegment-reinitialized-c212b435_rhbz#1733559.patch
-Patch4: ansible-freeipa-0.1.6-ansible_ipa_client_Drop_import_of_configure_nsswitch_database_rhbz#1748905.patch
+Patch1: ansible-freeipa-0.1.8-ipahost-Fix-choices-of-auth_ind-parameter-allow-to-reset-parameter_rhbz#1783992.patch
+Patch2: ansible-freeipa-0.1.8-ipauser-Allow-reset-of-userauthtype-do-not-depend-on-first-last-for-mod_rhbz#1784474.patch
+Patch3: ansible-freeipa-0.1.8-ipahost-Enhanced-failure-msg-for-member-params-used-without-member-action_rhbz#1783948.patch
+Patch4: ansible-freeipa-0.1.8-Add-missing-attributes-to-ipasudorule_rhbz#1788168,1788035,1788024.patch
+Patch5: ansible-freeipa-0.1.8-ipapwpolicy-Use-global_policy-if-name-is-not-set_rhbz#1797532.patch
+Patch6: ansible-freeipa-0.1.8-ipahbacrule-Fix-handing-of-members-with-action-hbacrule_rhbz#1787996.patch
+Patch7: ansible-freeipa-0.1.8-ansible_freeipa_module-Fix-comparison-of-bool-parameters-in-compare_args_ipa_rhbz#1784514.patch
+Patch8: ansible-freeipa-ipahost-Add-support-for-several-IP-addresses-and-also-to-change-them_rhbz#1783979,1783976.patch
+Patch9: ansible-freeipa-0.1.8-ipahost-Fail-on-action-member-for-new-hosts-fix-dnsrecord_add-reverse-flag_rhbz#1803026.patch
+Patch10: ansible-freeipa-0.1.8-ipahost-Do-not-fail-on-missing-DNS-or-zone-when-no-IP-address-given_rhbz#1804838.patch
 BuildArch: noarch
 
 #Requires: ansible
 
 %description
 ansible-freeipa provides Ansible roles and playbooks to install and uninstall
-FreeIPA servers, replicas and clients.
+FreeIPA servers, replicas and clients also modules for management.
 
 Note: The ansible playbooks and roles require a configured ansible environment
 where the ansible nodes are reachable and are properly set up to have an IP
@@ -32,6 +38,18 @@ Features
 - Cluster deployments: Server, replicas and clients in one playbook
 - One-time-password (OTP) support for client installation
 - Repair mode for clients
+- Modules for group management
+- Modules for hbacrule management
+- Modules for hbacsvc management
+- Modules for hbacsvcgroup management
+- Modules for host management
+- Modules for hostgroup management
+- Modules for pwpolicy management
+- Modules for sudocmd management
+- Modules for sudocmdgroup management
+- Modules for sudorule management
+- Modules for topology management
+- Modules for user management
 
 Supported FreeIPA Versions
 
@@ -46,13 +64,16 @@ Supported Distributions
 - RHEL/CentOS 7.4+
 - Fedora 26+
 - Ubuntu
+- Debian 10+ (ipaclient only, no server or replica!)
 
 Requirements
 
   Controller
-  - Ansible version: 2.5+
+  - Ansible version: 2.8+ (ansible-freeipa is an Ansible Collection)
+  - /usr/bin/kinit is required on the controller if a one time password (OTP)
+    is used
   - python3-gssapi is required on the controller if a one time password (OTP)
-    is used to install the client.
+    is used with keytab to install the client.
 
   Node
   - Supported FreeIPA version (see above)
@@ -73,6 +94,12 @@ or clients in one playbook.
 %patch2 -p1
 %patch3 -p1
 %patch4 -p1
+%patch5 -p1
+%patch6 -p1
+%patch7 -p1
+%patch8 -p1
+%patch9 -p1
+%patch10 -p1
 # Fix python modules and module utils:
 # - Remove shebang
 # - Remove execute flag
@@ -104,13 +131,103 @@ cp -rp plugins/* %{buildroot}%{_datadir}/ansible/plugins/
 %{_datadir}/ansible/plugins/module_utils
 %{_datadir}/ansible/plugins/modules
 %doc README.md
-%doc README-topology.md
-%doc README-server.md
-%doc README-replica.md
-%doc README-client.md
+%doc README-*.md
 %doc playbooks
 
 %changelog
+* Thu Feb 20 2020 Thomas Woerner <twoerner@redhat.com> - 0.1.8-3
+- ipahost: Do not fail on missing DNS or zone when no IP address given
+  Resolves: RHBZ#1804838
+
+* Fri Feb 14 2020 Thomas Woerner <twoerner@redhat.com> - 0.1.8-2
+- Updated RPM description for ansible-freeipa 0.1.8
+  Related: RHBZ#1748986
+- ipahost: Fix choices of auth_ind parameter, allow to reset parameter
+  Resolves: RHBZ#1783992
+- ipauser: Allow reset of userauthtype, do not depend on first,last for mod
+  Resolves: RHBZ#1784474
+- ipahost: Enhanced failure msg for member params used without member action
+  Resolves: RHBZ#1783948
+- Add missing attributes to ipasudorule
+  Resolves: RHBZ#1788168
+  Resolves: RHBZ#1788035
+  Resolves: RHBZ#1788024
+- ipapwpolicy: Use global_policy if name is not set
+  Resolves: RHBZ#1797532
+- ipahbacrule: Fix handing of members with action hbacrule
+  Resolves: RHBZ#1787996
+- ansible_freeipa_module: Fix comparison of bool parameters in compare_args_isa
+  Resolves: RHBZ#1784514
+- ipahost: Add support for several IP addresses and also to change them
+  Resolves: RHBZ#1783979
+  Resolves: RHBZ#1783976
+- ipahost: Fail on action member for new hosts, fix dnsrecord_add reverse flag
+  Resolves: RHBZ#1803026
+
+* Sat Dec 14 2019 Thomas Woerner <twoerner@redhat.com> - 0.1.8-1
+- Update to version 0.1.8 (bug fix release)
+  - roles/ipaclient/README.md: Add information about ipaclient_otp
+  - Install and enable firewalld if it is configured for ipaserver and
+    ipareplica roles
+  - ipaserver_test: Do not use zone_overlap_check for domain name validation
+  - Allow execution of API commands that do not require a name
+  - Update README-host: Drop options from allow_*keytab parameters docs
+  - ipauser: Extend email addresses with default email domain if no domain is
+    given
+    Resolves: RHBZ#1747413
+  Related: RHBZ#1748986
+
+* Mon Dec  2 2019 Thomas Woerner <twoerner@redhat.com> - 0.1.7-1
+- Update to version 0.1.7
+  - Add debian support for ipaclient
+  - Added support for predefining client OTP using ipaclient_otp
+  - ipatopologysegment: Store suffix for commands in command list
+  - ipatopologysegment: Fail for missing entry with reinitialized
+  - Utils scripts: ansible-ipa-[server,replica,client]-install
+  - ipaserver_test,ipareplica_prepare: Do not return _pkcs12_file settings
+  - ansible_freeipa_module: Add support for GSSAPI
+  - ansible_ipa_client: Drop import of configure_nsswitch_database
+  - New host management module
+  - New hostgroup management module
+  - ipagroup: Remove unused member_[present,absent] states
+  - external-ca tests: Fix typo in inventory files
+  - tests/external-signed-ca tests: Fix external-ca.sh to use proper serials
+  - ipagroup: Rework to use same mechanisms as ipahostgroup module
+  - ansible_freeipa_module: api_command should not have extra try clause
+  - ansible_freeipa_module: compare_args_ipa needs to compare lists orderless
+  - ansible_freeipa_module: New function api_check_param
+  - ansible_freeipa_module: New functions module_params_get and _afm_convert
+  - ansible_freeipa_module: Add missing to_text import for _afm_convert
+  - ansible_freeipa_module: Convert tuple to list in compare_args_ipa
+  - ansible_freeipa_module: New function api_get_realm
+  - ipauser: User module extension
+  - New sudocmd management module
+  - New sudocmdgroup management module
+  - ansible_freeipa_module: Convert int to string in compare_args_ipa
+  - New pwpolicy management module
+  - New hbacsvc (HBAC Service) management module
+  - New hbacsvcgroup (HBAC Service Group) management module
+  - ipagroup: Properly support IPA versions 4.6 and RHEL-7
+  - ipagroup: Fix changed flag, new test cases
+  - ipauser: Add info about version limitation of passwordexpiration
+  - New hbacrule (HBAC Rule) management module
+  - ipahostgroup: Fix changed flag, support IPA 4.6 on RHEL-7, new test cases
+  - New sudorule (Sudo Rule) management module
+  - ipauser: Support 'sn' alias of 'last' for surname
+  - Update galaxy.yml: Update description, drop empty dependencies
+  - Update ipauser.py: Fix typo in users.name description
+  - ipaclient: Fix misspelled sssd options
+  - ipauser: Return generated random password
+  - ipahost: Return generated random password
+  - Added context configuration to api_connect
+  - ansible_freeipa_module: Better support for KRB5CCNAME environment variable
+  - ipa[server,replica,client]: Add support for CentOS-8
+  - ipahost: Extension to be able handle several hosts and all settings
+  - Flake8 fixes
+  - Documentation updates
+  - Cleanup
+  Resolves: RHBZ#1748986
+
 * Fri Sep  6 2019 Thomas Woerner <twoerner@redhat.com> - 0.1.6-4
 - ansible_ipa_client: Drop import of configure_nsswitch_database
   (RHBZ#1748905)
