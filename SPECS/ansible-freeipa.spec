@@ -5,28 +5,19 @@
 
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
-Version: 0.1.8
-Release: 3%{?dist}
+Version: 0.1.10
+Release: 1%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
 Source: https://github.com/freeipa/ansible-freeipa/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
-Patch1: ansible-freeipa-0.1.8-ipahost-Fix-choices-of-auth_ind-parameter-allow-to-reset-parameter_rhbz#1783992.patch
-Patch2: ansible-freeipa-0.1.8-ipauser-Allow-reset-of-userauthtype-do-not-depend-on-first-last-for-mod_rhbz#1784474.patch
-Patch3: ansible-freeipa-0.1.8-ipahost-Enhanced-failure-msg-for-member-params-used-without-member-action_rhbz#1783948.patch
-Patch4: ansible-freeipa-0.1.8-Add-missing-attributes-to-ipasudorule_rhbz#1788168,1788035,1788024.patch
-Patch5: ansible-freeipa-0.1.8-ipapwpolicy-Use-global_policy-if-name-is-not-set_rhbz#1797532.patch
-Patch6: ansible-freeipa-0.1.8-ipahbacrule-Fix-handing-of-members-with-action-hbacrule_rhbz#1787996.patch
-Patch7: ansible-freeipa-0.1.8-ansible_freeipa_module-Fix-comparison-of-bool-parameters-in-compare_args_ipa_rhbz#1784514.patch
-Patch8: ansible-freeipa-ipahost-Add-support-for-several-IP-addresses-and-also-to-change-them_rhbz#1783979,1783976.patch
-Patch9: ansible-freeipa-0.1.8-ipahost-Fail-on-action-member-for-new-hosts-fix-dnsrecord_add-reverse-flag_rhbz#1803026.patch
-Patch10: ansible-freeipa-0.1.8-ipahost-Do-not-fail-on-missing-DNS-or-zone-when-no-IP-address-given_rhbz#1804838.patch
 BuildArch: noarch
 
 #Requires: ansible
 
 %description
 ansible-freeipa provides Ansible roles and playbooks to install and uninstall
-FreeIPA servers, replicas and clients also modules for management.
+FreeIPA servers, replicas and clients. Also modules for group, host, topology
+and user management.
 
 Note: The ansible playbooks and roles require a configured ansible environment
 where the ansible nodes are reachable and are properly set up to have an IP
@@ -38,6 +29,8 @@ Features
 - Cluster deployments: Server, replicas and clients in one playbook
 - One-time-password (OTP) support for client installation
 - Repair mode for clients
+- Modules for dns forwarder management
+- Modules for dns zone management
 - Modules for group management
 - Modules for hbacrule management
 - Modules for hbacsvc management
@@ -45,11 +38,13 @@ Features
 - Modules for host management
 - Modules for hostgroup management
 - Modules for pwpolicy management
+- Modules for service management
 - Modules for sudocmd management
 - Modules for sudocmdgroup management
 - Modules for sudorule management
 - Modules for topology management
 - Modules for user management
+- Modules for vault management
 
 Supported FreeIPA Versions
 
@@ -69,37 +64,29 @@ Supported Distributions
 Requirements
 
   Controller
+
   - Ansible version: 2.8+ (ansible-freeipa is an Ansible Collection)
-  - /usr/bin/kinit is required on the controller if a one time password (OTP)
+    /usr/bin/kinit is required on the controller if a one time password (OTP)
     is used
   - python3-gssapi is required on the controller if a one time password (OTP)
     is used with keytab to install the client.
 
   Node
+
   - Supported FreeIPA version (see above)
   - Supported distribution (needed for package installation only, see above)
 
 Limitations
 
-External CA support is not supported or working. The currently needed two step
-process is an issue for the processing in the role. The configuration of the
-server is partly done already and needs to be continued after the CSR has been
-handled. This is for example breaking the deployment of a server with replicas
-or clients in one playbook.
+External signed CA is now supported. But the currently needed two step process
+is an issue for the processing in a simple playbook.
+Work is planned to have a new method to handle CSR for external signed CAs in
+a separate step before starting the server installation.
+
 
 %prep
 %setup -q
 # Do not create backup files with patches
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
-%patch9 -p1
-%patch10 -p1
 # Fix python modules and module utils:
 # - Remove shebang
 # - Remove execute flag
@@ -130,11 +117,34 @@ cp -rp plugins/* %{buildroot}%{_datadir}/ansible/plugins/
 %{_datadir}/ansible/roles/ipaclient
 %{_datadir}/ansible/plugins/module_utils
 %{_datadir}/ansible/plugins/modules
-%doc README.md
-%doc README-*.md
+%doc README*.md
 %doc playbooks
 
 %changelog
+* Mon Apr 27 2020 Thomas Woerner <twoerner@redhat.com> - 0.1.10-1
+- Update to version 0.1.10:
+  - ipaclient: Not delete keytab when ipaclient_on_master is true
+  - New module to manage dns forwarder zones in ipa
+  - Enhancements of sudorule module tests
+  - Gracefully handle RuntimeError raised during parameter validation in
+    fail_jso
+  - ipareplica_prepare: Fix module DOCUMENTATION
+  - ipa[server,replica,client]: setup_logging wrapper for
+    standard_logging_setup
+  - Created FreeIPABaseModule class to facilitate creation of new modules
+  - New IPADNSZone module
+  - Add admin password to the ipadnsconfig module tests
+  - Added alias module arguments in dnszone module
+  - Fixed a bug in AnsibleFreeIPAParams
+  - utils/build-galaxy-release: Do not add release tag to version for galaxy
+  - ipaserver docs: Calm down module linter
+  - galaxy.yml: Add system tag
+  - ipareplica_setup_kra: Remove unused ccache parameter
+  - ipareplica_setup_krb: krb is assigned to but never used
+  - utils/galaxy: Make galaxy scripts more generic
+  - galaxyfy-playbook.py: Fixed script name
+  Related: RHBZ#1818768
+
 * Thu Feb 20 2020 Thomas Woerner <twoerner@redhat.com> - 0.1.8-3
 - ipahost: Do not fail on missing DNS or zone when no IP address given
   Resolves: RHBZ#1804838
