@@ -5,11 +5,18 @@
 
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
-Version: 0.1.10
-Release: 1%{?dist}
+Version: 0.1.12
+Release: 4%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
 Source: https://github.com/freeipa/ansible-freeipa/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
+Patch1: ansible-freeipa-0.1.12-Fixes-service-disable-when-service-has-no-certificates-attached_rhbz#1836294.patch
+Patch2: ansible-freeipa-0.1.12-Add-suppport-for-changing-password-of-symmetric-vaults_rhbz#1839197.patch
+Patch3: ansible-freeipa-0.1.12-Fix-forwardzone-issues_rhbz#1843826,1843828,1843829,1843830,1843831.patch
+Patch4: ansible-freeipa-0.1.12-ipa-host-group-Fix-membermanager-unknow-user-issue_rhbz#1848426.patch
+Patch5: ansible-freeipa-0.1.12-ipa-user,host-Fail-on-duplucate-names-in-the-users-and-hosts-lists_rhbz#1822683.patch
+Patch6: ansible-freeipa-0.1.12-action_plugins-ipaclient_get_otp-Discovered-python-n_rhbz#1852714.patch
+Patch7: ansible-freeipa-0.1.12-ipa-server-replica-Fix-pkcs12-info-regressions-intro_rhbz#1853284.patch
 BuildArch: noarch
 
 #Requires: ansible
@@ -30,6 +37,7 @@ Features
 - One-time-password (OTP) support for client installation
 - Repair mode for clients
 - Modules for dns forwarder management
+- Modules for dns record management
 - Modules for dns zone management
 - Modules for group management
 - Modules for hbacrule management
@@ -87,6 +95,13 @@ a separate step before starting the server installation.
 %prep
 %setup -q
 # Do not create backup files with patches
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
+%patch6 -p1
+%patch7 -p1
 # Fix python modules and module utils:
 # - Remove shebang
 # - Remove execute flag
@@ -121,6 +136,38 @@ cp -rp plugins/* %{buildroot}%{_datadir}/ansible/plugins/
 %doc playbooks
 
 %changelog
+* Thu Jul 02 2020 Thomas Woerner <twoerner@redhat.com> - 0.1.12-4
+- ipa[server,replica]: Fix pkcs12 info regressions introduced with CA-less
+  Resolves: RHBZ#1853284
+
+* Wed Jul 01 2020 Thomas Woerner <twoerner@redhat.com> - 0.1.12-3
+- action_plugins/ipaclient_get_otp: Discovered python needed in task_vars
+  Resolves: RHBZ#1852714
+
+* Mon Jun 29 2020 Thomas Woerner <twoerner@redhat.com> - 0.1.12-2
+- Fixes service disable when service has no certificates attached
+  Resolves: RHBZ#1836294
+- Add suppport for changing password of symmetric vaults
+  Resolves: RHBZ#1839197
+- Fix forwardzone issues
+  Resolves: RHBZ#1843826
+  Resolves: RHBZ#1843828
+  Resolves: RHBZ#1843829
+  Resolves: RHBZ#1843830
+  Resolves: RHBZ#1843831
+- ipa[host]group: Fix membermanager unknow user issue
+  Resolves: RHBZ#1848426
+- ipa[user,host]: Fail on duplucate names in the users and hosts lists
+  Resolves: RHBZ#1822683
+
+* Mon Jun 15 2020 Thomas Woerner <twoerner@redhat.com> - 0.1.12-1
+- Update to version 0.1.12 bug fix only release
+  Related: RHBZ#1818768
+
+* Thu Jun 11 2020 Thomas Woerner <twoerner@redhat.com> - 0.1.11-1
+- Update to version 0.1.11
+  Related: RHBZ#1818768
+
 * Mon Apr 27 2020 Thomas Woerner <twoerner@redhat.com> - 0.1.10-1
 - Update to version 0.1.10:
   - ipaclient: Not delete keytab when ipaclient_on_master is true
