@@ -6,7 +6,7 @@
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
 Version: 0.1.12
-Release: 4%{?dist}
+Release: 5%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
 Source: https://github.com/freeipa/ansible-freeipa/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
@@ -17,6 +17,7 @@ Patch4: ansible-freeipa-0.1.12-ipa-host-group-Fix-membermanager-unknow-user-issu
 Patch5: ansible-freeipa-0.1.12-ipa-user,host-Fail-on-duplucate-names-in-the-users-and-hosts-lists_rhbz#1822683.patch
 Patch6: ansible-freeipa-0.1.12-action_plugins-ipaclient_get_otp-Discovered-python-n_rhbz#1852714.patch
 Patch7: ansible-freeipa-0.1.12-ipa-server-replica-Fix-pkcs12-info-regressions-intro_rhbz#1853284.patch
+Patch8: ansible-freeipa-0.1.12-ipareplica-Fix-missing-parameters-for-several-module_hbz#1855299.patch
 BuildArch: noarch
 
 #Requires: ansible
@@ -102,6 +103,7 @@ a separate step before starting the server installation.
 %patch5 -p1
 %patch6 -p1
 %patch7 -p1
+%patch8 -p1
 # Fix python modules and module utils:
 # - Remove shebang
 # - Remove execute flag
@@ -136,6 +138,10 @@ cp -rp plugins/* %{buildroot}%{_datadir}/ansible/plugins/
 %doc playbooks
 
 %changelog
+* Tue Jul 14 2020 Thomas Woerner <twoerner@redhat.com> - 0.1.12-5
+- ipareplica: Fix failure while deploying KRA
+  Resolves: RHBZ#1855299
+
 * Thu Jul 02 2020 Thomas Woerner <twoerner@redhat.com> - 0.1.12-4
 - ipa[server,replica]: Fix pkcs12 info regressions introduced with CA-less
   Resolves: RHBZ#1853284
