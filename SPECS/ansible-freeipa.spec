@@ -6,7 +6,7 @@
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
 Version: 0.1.12
-Release: 5%{?dist}
+Release: 6%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
 Source: https://github.com/freeipa/ansible-freeipa/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
@@ -18,6 +18,12 @@ Patch5: ansible-freeipa-0.1.12-ipa-user,host-Fail-on-duplucate-names-in-the-user
 Patch6: ansible-freeipa-0.1.12-action_plugins-ipaclient_get_otp-Discovered-python-n_rhbz#1852714.patch
 Patch7: ansible-freeipa-0.1.12-ipa-server-replica-Fix-pkcs12-info-regressions-intro_rhbz#1853284.patch
 Patch8: ansible-freeipa-0.1.12-ipareplica-Fix-missing-parameters-for-several-module_hbz#1855299.patch
+Patch9: ansible-freeipa-0.1.12-Allow-multiple-dns-zones-to-be-absent_rhbz#1845058.patch
+Patch10: ansible-freeipa-0.1.12-Fixed-error-msgs-on-FreeIPABaseModule-subclasses_rhbz#1845051.patch
+Patch11: ansible-freeipa-0.1.12-Fix-allow_retrieve_keytab_host-in-service-module_rhbz#1868020.patch
+Patch12: ansible-freeipa-0.1.12-Modified-return-value-for-ipavault-module_rhbz#1867909.patch
+Patch13: ansible-freeipa-0.1.12-Add-support-for-option-name_from_ip-in-ipadnszone-mo_rhbz#1845056.patch
+Patch14: ansible-freeipa-0.1.12-Fixes-password-behavior-on-Vault-module_rhbz#1839200.patch
 BuildArch: noarch
 
 #Requires: ansible
@@ -104,6 +110,12 @@ a separate step before starting the server installation.
 %patch6 -p1
 %patch7 -p1
 %patch8 -p1
+%patch9 -p1
+%patch10 -p1
+%patch11 -p1
+%patch12 -p1
+%patch13 -p1
+%patch14 -p1
 # Fix python modules and module utils:
 # - Remove shebang
 # - Remove execute flag
@@ -138,6 +150,20 @@ cp -rp plugins/* %{buildroot}%{_datadir}/ansible/plugins/
 %doc playbooks
 
 %changelog
+* Tue Aug 18 2020 Thomas Woerner <twoerner@redhat.com> - 0.1.12-6
+- Allow to manage multiple dnszone entries
+  Resolves: RHBZ#1845058
+- Fixed error msgs on FreeIPABaseModule subclasses
+  Resolves: RHBZ#1845051
+- Fix `allow_create_keytab_host` in service module
+  Resolves: RHBZ#1868020
+- Modified return value for ipavault module
+  Resolves: RHBZ#1867909
+- Add support for option `name_from_ip` in ipadnszone module
+  Resolves: RHBZ#1845056
+- Fixe password behavior on Vault module
+  Resolves: RHBZ#1839200
+
 * Tue Jul 14 2020 Thomas Woerner <twoerner@redhat.com> - 0.1.12-5
 - ipareplica: Fix failure while deploying KRA
   Resolves: RHBZ#1855299
