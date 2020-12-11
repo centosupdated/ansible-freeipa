@@ -1,37 +1,23 @@
 # Turn off automatic python byte compilation because these are Ansible
 # roles and the files are transferred to the node and compiled there with
-# the python verison used in the node
+# the python version used in the node
 %define __brp_python_bytecompile %{nil}
+
+%global python %{__python3}
 
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
-Version: 0.1.12
-Release: 6%{?dist}
+Version: 0.3.1
+Release: 1%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
 Source: https://github.com/freeipa/ansible-freeipa/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
-Patch1: ansible-freeipa-0.1.12-Fixes-service-disable-when-service-has-no-certificates-attached_rhbz#1836294.patch
-Patch2: ansible-freeipa-0.1.12-Add-suppport-for-changing-password-of-symmetric-vaults_rhbz#1839197.patch
-Patch3: ansible-freeipa-0.1.12-Fix-forwardzone-issues_rhbz#1843826,1843828,1843829,1843830,1843831.patch
-Patch4: ansible-freeipa-0.1.12-ipa-host-group-Fix-membermanager-unknow-user-issue_rhbz#1848426.patch
-Patch5: ansible-freeipa-0.1.12-ipa-user,host-Fail-on-duplucate-names-in-the-users-and-hosts-lists_rhbz#1822683.patch
-Patch6: ansible-freeipa-0.1.12-action_plugins-ipaclient_get_otp-Discovered-python-n_rhbz#1852714.patch
-Patch7: ansible-freeipa-0.1.12-ipa-server-replica-Fix-pkcs12-info-regressions-intro_rhbz#1853284.patch
-Patch8: ansible-freeipa-0.1.12-ipareplica-Fix-missing-parameters-for-several-module_hbz#1855299.patch
-Patch9: ansible-freeipa-0.1.12-Allow-multiple-dns-zones-to-be-absent_rhbz#1845058.patch
-Patch10: ansible-freeipa-0.1.12-Fixed-error-msgs-on-FreeIPABaseModule-subclasses_rhbz#1845051.patch
-Patch11: ansible-freeipa-0.1.12-Fix-allow_retrieve_keytab_host-in-service-module_rhbz#1868020.patch
-Patch12: ansible-freeipa-0.1.12-Modified-return-value-for-ipavault-module_rhbz#1867909.patch
-Patch13: ansible-freeipa-0.1.12-Add-support-for-option-name_from_ip-in-ipadnszone-mo_rhbz#1845056.patch
-Patch14: ansible-freeipa-0.1.12-Fixes-password-behavior-on-Vault-module_rhbz#1839200.patch
 BuildArch: noarch
-
-#Requires: ansible
 
 %description
 ansible-freeipa provides Ansible roles and playbooks to install and uninstall
-FreeIPA servers, replicas and clients. Also modules for group, host, topology
-and user management.
+FreeIPA servers, replicas and clients. Also modules for management.
+
 
 Note: The ansible playbooks and roles require a configured ansible environment
 where the ansible nodes are reachable and are properly set up to have an IP
@@ -43,6 +29,10 @@ Features
 - Cluster deployments: Server, replicas and clients in one playbook
 - One-time-password (OTP) support for client installation
 - Repair mode for clients
+- Backup and restore, also to and from controller
+- Modules for config management
+- Modules for delegation management
+- Modules for dns config management
 - Modules for dns forwarder management
 - Modules for dns record management
 - Modules for dns zone management
@@ -52,12 +42,18 @@ Features
 - Modules for hbacsvcgroup management
 - Modules for host management
 - Modules for hostgroup management
+- Modules for location management
+- Modules for permission management
+- Modules for privilege management
 - Modules for pwpolicy management
+- Modules for role management
+- Modules for self service management
 - Modules for service management
 - Modules for sudocmd management
 - Modules for sudocmdgroup management
 - Modules for sudorule management
 - Modules for topology management
+- Modules fot trust management
 - Modules for user management
 - Modules for vault management
 
@@ -99,32 +95,35 @@ Work is planned to have a new method to handle CSR for external signed CAs in
 a separate step before starting the server installation.
 
 
+%package tests
+Summary: ansible-freeipa tests
+Requires: %{name} = %{version}-%{release}
+
+%description tests
+ansible-freeipa tests.
+
+Please have a look at %{_datadir}/ansible-freeipa/requirements-tests.txt
+to get the needed requrements to run the tests.
+
+
 %prep
 %setup -q
 # Do not create backup files with patches
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
-%patch8 -p1
-%patch9 -p1
-%patch10 -p1
-%patch11 -p1
-%patch12 -p1
-%patch13 -p1
-%patch14 -p1
+
 # Fix python modules and module utils:
 # - Remove shebang
 # - Remove execute flag
 for i in roles/ipa*/library/*.py roles/ipa*/module_utils/*.py plugins/*/*.py; do
-    sed -i '/\/usr\/bin\/python*/d' $i
+    sed -i '1{/\/usr\/bin\/python*/d;}' $i
     chmod a-x $i
 done
-# Add execute flag to py3test.py scripts
-chmod a+x roles/ipa*/files/py3test.py
+
+for i in utils/*.py utils/ansible-ipa-*-install utils/new_module \
+         utils/changelog utils/ansible-doc-test;
+do
+    sed -i '{s@/usr/bin/python*@%{python}@}' $i
+done
+
 
 %build
 
@@ -136,20 +135,84 @@ cp -rp roles/ipareplica %{buildroot}%{_datadir}/ansible/roles/
 cp -rp roles/ipareplica/README.md README-replica.md
 cp -rp roles/ipaclient %{buildroot}%{_datadir}/ansible/roles/
 cp -rp roles/ipaclient/README.md README-client.md
+cp -rp roles/ipabackup %{buildroot}%{_datadir}/ansible/roles/
+cp -rp roles/ipabackup/README.md README-backup.md
 install -m 755 -d %{buildroot}%{_datadir}/ansible/plugins/
 cp -rp plugins/* %{buildroot}%{_datadir}/ansible/plugins/
+
+install -m 755 -d %{buildroot}%{_datadir}/ansible-freeipa
+cp requirements*.txt %{buildroot}%{_datadir}/ansible-freeipa/
+cp -rp utils %{buildroot}%{_datadir}/ansible-freeipa/
+install -m 755 -d %{buildroot}%{_datadir}/ansible-freeipa/tests
+cp -rp tests %{buildroot}%{_datadir}/ansible-freeipa/
 
 %files
 %license COPYING
 %{_datadir}/ansible/roles/ipaserver
 %{_datadir}/ansible/roles/ipareplica
 %{_datadir}/ansible/roles/ipaclient
+%{_datadir}/ansible/roles/ipabackup
 %{_datadir}/ansible/plugins/module_utils
 %{_datadir}/ansible/plugins/modules
 %doc README*.md
 %doc playbooks
+%{_datadir}/ansible-freeipa/requirements.txt
+%{_datadir}/ansible-freeipa/requirements-dev.txt
+%{_datadir}/ansible-freeipa/utils
+
+%files tests
+%{_datadir}/ansible-freeipa/tests
+%{_datadir}/ansible-freeipa/requirements-tests.txt
 
 %changelog
+* Wed Dec  2 2020 Thomas Woerner <twoerner@redhat.com> - 0.3.0-2
+- Update to version 0.3.1
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v0.3.1
+  Related: RHBZ#1891826
+- ipabackup: Fix undefined vars for conditions in shell tasks without else
+  Related: RHBZ#1894494
+
+* Tue Dec  1 2020 Thomas Woerner <twoerner@redhat.com> - 0.3.0-2
+- Ship ipabackup role for backup and restore
+  Related: RHBZ#1894494
+
+* Thu Nov 26 2020 Thomas Woerner <twoerner@redhat.com> - 0.3.0-1
+- Update to version 0.3.0
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v0.3.0
+  With tests sub package
+  Resolves: RHBZ#1891826
+- Support for firewalld zone in ipaserver and ipareplica roles 
+  Resolves: RHBZ#1894488
+- ipagroup: Add support for the IPA CLI option `posix`
+  Resolves: RHBZ#1894493
+- New ipabackup role for backup and restore
+  Resolves: RHBZ#1894494
+- New management module ipadelegation
+  Resolves: RHBZ#1894496
+- New management module ipalocation
+  Resolves: RHBZ#1894497
+- New management module ipaprivilege
+  Resolves: RHBZ#1894498
+- New management module ipapermission
+  Resolves: RHBZ#1894499
+- New management module iparole
+  Resolves: RHBZ#1894500
+- New management module ipaselfservice
+  Resolves: RHBZ#1894501
+- New management module ipatrust
+  Resolves: RHBZ#1894502
+- Fixed log of vault data return when retrieving to a file
+  Resolves: RHBZ#1875378
+- ipadnszone: Fix modification o SOA serial with other attributes
+  Resolves: RHBZ#1876896
+- Fix symmetric vault password change when using password_files
+  Resolves: RHBZ#1879004
+- ipadnsrecord: fix record modification behavior
+  Resolves: RHBZ#1880409
+  Resolves: RHBZ#1881452
+- ipadnsrecord: fix record update when multiple records exist
+  Resolves: RHBZ#1881436
+
 * Tue Aug 18 2020 Thomas Woerner <twoerner@redhat.com> - 0.1.12-6
 - Allow to manage multiple dnszone entries
   Resolves: RHBZ#1845058
