@@ -7,23 +7,18 @@
 
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
-Version: 0.3.2
-Release: 2%{?dist}
+Version: 0.3.6
+Release: 3%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
 Source: https://github.com/freeipa/ansible-freeipa/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
-Patch0: ansible-freeipa-0.3.2-ipaclient-Do-not-fail-on-rmkeytab-error-7_rhbz#1931381.patch
+Patch1: ansible-freeipa-0.3.6-ipabackup-Use-module-to-get-IPA_BACKUP_DIR-from-ipap_rhbz#1969847.patch
 BuildArch: noarch
 
 %description
-ansible-freeipa provides Ansible roles and playbooks to install and uninstall
-FreeIPA servers, replicas and clients. Also modules for management.
+Ansible roles and playbooks to install and uninstall FreeIPA servers, replicas and clients. Also modules for group, host, topology and user management.
 
-
-Note: The ansible playbooks and roles require a configured ansible environment
-where the ansible nodes are reachable and are properly set up to have an IP
-address and a working package manager.
-
+Note: The Ansible playbooks and roles require a configured Ansible environment where the Ansible nodes are reachable and are properly set up to have an IP address and a working package manager.
 Features
 
 - Server, replica and client deployment
@@ -31,6 +26,7 @@ Features
 - One-time-password (OTP) support for client installation
 - Repair mode for clients
 - Backup and restore, also to and from controller
+- Modules for automembership rule management
 - Modules for config management
 - Modules for delegation management
 - Modules for dns config management
@@ -49,12 +45,13 @@ Features
 - Modules for pwpolicy management
 - Modules for role management
 - Modules for self service management
+- Modules for server management
 - Modules for service management
 - Modules for sudocmd management
 - Modules for sudocmdgroup management
 - Modules for sudorule management
 - Modules for topology management
-- Modules fot trust management
+- Modules for trust management
 - Modules for user management
 - Modules for vault management
 
@@ -62,10 +59,7 @@ Supported FreeIPA Versions
 
 FreeIPA versions 4.6 and up are supported by all roles.
 
-The client role supports versions 4.4 and up, the server role is working with
-versions 4.5 and up, the replica role is currently only working with versions
-4.6 and up.
-
+The client role supports versions 4.4 and up, the server role is working with versions 4.5 and up, the replica role is currently only working with versions 4.6 and up.
 Supported Distributions
 
 - RHEL/CentOS 7.4+
@@ -109,8 +103,8 @@ to get the needed requrements to run the tests.
 
 %prep
 %setup -q
-%patch0 -p1
 # Do not create backup files with patches
+%patch1 -p1
 
 # Fix python modules and module utils:
 # - Remove shebang
@@ -167,9 +161,32 @@ cp -rp tests %{buildroot}%{_datadir}/ansible-freeipa/
 %{_datadir}/ansible-freeipa/requirements-tests.txt
 
 %changelog
-* Thu Mar  4 2021 Thomas Woerner <twoerner@redhat.com> - 0.3.2-2
-- Fix ipaclient: Do not fail on rmkeytab error 7
-  Resolves: RHBZ#1931381
+* Wed Jun  9 2021 Thomas Woerner <twoerner@redhat.com> - 0.3.6-3
+- Apply fix for ipabackup: Use module to get IPA_BACKUP_DIR from ipaplatform
+  Related: RRBZ#1969847
+
+* Wed Jun  9 2021 Thomas Woerner <twoerner@redhat.com> - 0.3.6-2
+- ipabackup: Use module to get IPA_BACKUP_DIR from ipaplatform
+  Resolves: RRBZ#1969847
+
+* Mon Jun  7 2021 Thomas Woerner <twoerner@redhat.com> - 0.3.6-1
+- Update to version 0.3.6
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v0.3.6
+  Resolves: RHBZ#1959875
+- ansible-freeipa-tests not in the compose
+  Resolves: RHBZ#1936869
+- Remove unsupported parameter for (ipapermission) module: perm_rights from
+  permission-present.yml
+  Resolves: RHBZ#1921654
+- Sample playbook included for selfservice module is incorrect
+  Resolves: RHBZ#1922060
+- ipa-client-install failing with error code 7(keytab: /usr/sbin/ipa-rmkeytab
+  returned 7)
+  Resolves: RHBZ#1935123
+- New management module ipaserver
+  Resolves: RHBZ#1966493
+- New management module ipaautomember
+  Resolves: RHBZ#1966496
 
 * Mon Jan 18 2021 Thomas Woerner <twoerner@redhat.com> - 0.3.2-1
 - Update to version 0.3.2
