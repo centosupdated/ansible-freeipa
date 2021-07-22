@@ -7,12 +7,11 @@
 
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
-Version: 0.3.6
-Release: 3%{?dist}
+Version: 0.3.8
+Release: 1%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
 Source: https://github.com/freeipa/ansible-freeipa/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
-Patch1: ansible-freeipa-0.3.6-ipabackup-Use-module-to-get-IPA_BACKUP_DIR-from-ipap_rhbz#1969847.patch
 BuildArch: noarch
 
 %description
@@ -104,7 +103,6 @@ to get the needed requrements to run the tests.
 %prep
 %setup -q
 # Do not create backup files with patches
-%patch1 -p1
 
 # Fix python modules and module utils:
 # - Remove shebang
@@ -161,6 +159,22 @@ cp -rp tests %{buildroot}%{_datadir}/ansible-freeipa/
 %{_datadir}/ansible-freeipa/requirements-tests.txt
 
 %changelog
+* Tue Jul 13 2021 Thomas Woerner <twoerner@redhat.com> - 0.3.8-1
+- Update to version 0.3.8
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v0.3.8
+  Related: RHBZ#1959875
+- automember: Verify condition keys
+  Related: RHBZ#1976926
+
+* Tue Jul 13 2021 Thomas Woerner <twoerner@redhat.com> - 0.3.7-1
+- Update to version 0.3.7
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v0.3.7
+  Related: RHBZ#1959875
+- automember: Fix action to be automember or member, not service
+  Resolves: RRBZ#1976923
+- automember: Fix result["failed"] issues with conditions
+  Resolves: RRBZ#1976926
+
 * Wed Jun  9 2021 Thomas Woerner <twoerner@redhat.com> - 0.3.6-3
 - Apply fix for ipabackup: Use module to get IPA_BACKUP_DIR from ipaplatform
   Related: RRBZ#1969847
