@@ -7,12 +7,11 @@
 
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
-Version: 0.3.8
-Release: 3%{?dist}
+Version: 0.4.0
+Release: 1%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
 Source: https://github.com/freeipa/ansible-freeipa/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
-Patch1: ansible-freeipa-0.3.8-Replace-json_query-in-tests-user-test_users_absent.y_rhbz#1992997.patch
 BuildArch: noarch
 %if 0%{?fedora} >= 35 || 0%{?rhel} >= 9
 Requires: ansible-core
@@ -107,7 +106,6 @@ to get the needed requrements to run the tests.
 %prep
 %setup -q
 # Do not create backup files with patches
-%patch1 -p1
 
 # Fix python modules and module utils:
 # - Remove shebang
@@ -151,6 +149,7 @@ cp -rp tests %{buildroot}%{_datadir}/ansible-freeipa/
 %{_datadir}/ansible/roles/ipareplica
 %{_datadir}/ansible/roles/ipaclient
 %{_datadir}/ansible/roles/ipabackup
+%{_datadir}/ansible/plugins/doc_fragments
 %{_datadir}/ansible/plugins/module_utils
 %{_datadir}/ansible/plugins/modules
 %doc README*.md
@@ -164,6 +163,15 @@ cp -rp tests %{buildroot}%{_datadir}/ansible-freeipa/
 %{_datadir}/ansible-freeipa/requirements-tests.txt
 
 %changelog
+* Tue Oct  5 2021 Thomas Woerner <twoerner@redhat.com> - 0.4.0-1
+- Update to version 0.4.0
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v0.4.0
+  Resolves: RHBZ#2010622
+- Add ability to run modules remotely
+  Resolves: RHBZ#2010633
+- New management module ipaautomountlocation
+  Resolves: RHBZ#2010643
+
 * Mon Aug 16 2021 Thomas Woerner <twoerner@redhat.com> - 0.3.8-3
 - Add requirement for ansible-core
   Resolves: RHBZ#1993857
