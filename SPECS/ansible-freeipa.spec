@@ -7,7 +7,7 @@
 
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
-Version: 0.4.0
+Version: 1.5.3
 Release: 1%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
@@ -15,9 +15,13 @@ Source: https://github.com/freeipa/ansible-freeipa/archive/v%{version}.tar.gz#/%
 BuildArch: noarch
 
 %description
-Ansible roles and playbooks to install and uninstall FreeIPA servers, replicas and clients. Also modules for group, host, topology and user management.
+Ansible roles and playbooks to install and uninstall FreeIPA servers, replicas
+and clients. Also modules management.
 
-Note: The Ansible playbooks and roles require a configured Ansible environment where the Ansible nodes are reachable and are properly set up to have an IP address and a working package manager.
+Note: The Ansible playbooks and roles require a configured Ansible environment
+where the Ansible nodes are reachable and are properly set up to have an IP
+address and a working package manager.
+
 Features
 
 - Server, replica and client deployment
@@ -26,6 +30,7 @@ Features
 - Repair mode for clients
 - Backup and restore, also to and from controller
 - Modules for automembership rule management
+- Modules for automount location management
 - Modules for config management
 - Modules for delegation management
 - Modules for dns config management
@@ -58,7 +63,10 @@ Supported FreeIPA Versions
 
 FreeIPA versions 4.6 and up are supported by all roles.
 
-The client role supports versions 4.4 and up, the server role is working with versions 4.5 and up, the replica role is currently only working with versions 4.6 and up.
+The client role supports versions 4.4 and up, the server role is working with
+versions 4.5 and up, the replica role is currently only working with versions
+4.6 and up.
+
 Supported Distributions
 
 - RHEL/CentOS 7.4+
@@ -69,15 +77,13 @@ Supported Distributions
 Requirements
 
   Controller
-
   - Ansible version: 2.8+ (ansible-freeipa is an Ansible Collection)
-    /usr/bin/kinit is required on the controller if a one time password (OTP)
+  - /usr/bin/kinit is required on the controller if a one time password (OTP)
     is used
   - python3-gssapi is required on the controller if a one time password (OTP)
     is used with keytab to install the client.
 
   Node
-
   - Supported FreeIPA version (see above)
   - Supported distribution (needed for package installation only, see above)
 
@@ -160,6 +166,26 @@ cp -rp tests %{buildroot}%{_datadir}/ansible-freeipa/
 %{_datadir}/ansible-freeipa/requirements-tests.txt
 
 %changelog
+* Wed Dec 29 2021 Thomas Woerner <twoerner@redhat.com> - 1.5.3-1
+- Update to version 1.5.3
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.5.3
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.5.2
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.5.1
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.5.0
+  Related: RHBZ#2010621
+- automember set default group/hostgroup is missing from the automember module
+  Resolves: RHBZ#1999912
+- automember remove default group/hostgroup is missing from the automember
+  module
+  Resolves: RHBZ#1999913
+- automember rebuild is missing from the automember module
+  Resolves: RHBZ#1999915
+- automember remove orphans group/hostgroup is missing from the automember
+  module
+  Resolves: RHBZ#1999916
+- Not able to update existing automember rule description
+  Resolves: RHBZ#2021393
+
 * Tue Oct  5 2021 Thomas Woerner <twoerner@redhat.com> - 0.4.0-1
 - Update to version 0.4.0
   https://github.com/freeipa/ansible-freeipa/releases/tag/v0.4.0
