@@ -7,7 +7,7 @@
 
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
-Version: 1.5.3
+Version: 1.6.3
 Release: 1%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
@@ -33,7 +33,9 @@ Features
 - Repair mode for clients
 - Backup and restore, also to and from controller
 - Modules for automembership rule management
+- Modules for automount key management
 - Modules for automount location management
+- Modules for automount map management
 - Modules for config management
 - Modules for delegation management
 - Modules for dns config management
@@ -83,8 +85,6 @@ Requirements
   - Ansible version: 2.8+ (ansible-freeipa is an Ansible Collection)
   - /usr/bin/kinit is required on the controller if a one time password (OTP)
     is used
-  - python3-gssapi is required on the controller if a one time password (OTP)
-    is used with keytab to install the client.
 
   Node
   - Supported FreeIPA version (see above)
@@ -169,6 +169,26 @@ cp -rp tests %{buildroot}%{_datadir}/ansible-freeipa/
 %{_datadir}/ansible-freeipa/requirements-tests.txt
 
 %changelog
+* Thu Jan 27 2022 Thomas Woerner <twoerner@redhat.com> - 1.6.3-1
+- Update to version 1.6.3
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.6.3
+  Related: RHBZ#2010622
+
+* Wed Jan 26 2022 Thomas Woerner <twoerner@redhat.com> - 1.6.2-1
+- Update to version 1.6.2
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.6.2
+  Related: RHBZ#2010622
+
+* Fri Jan 21 2022 Thomas Woerner <twoerner@redhat.com> - 1.6.1-1
+- Update to version 1.6.1
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.6.1
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.6.0
+  Related: RHBZ#2010622
+- Add module to manage automount maps
+  Resolves: RHBZ#2040701
+- Add module to manage automount keys
+  Resolves: RHBZ#2040702
+
 * Wed Dec 29 2021 Thomas Woerner <twoerner@redhat.com> - 1.5.3-1
 - Update to version 1.5.3
   https://github.com/freeipa/ansible-freeipa/releases/tag/v1.5.3
