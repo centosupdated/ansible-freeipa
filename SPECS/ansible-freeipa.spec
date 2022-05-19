@@ -7,7 +7,7 @@
 
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
-Version: 1.6.3
+Version: 1.7.0
 Release: 1%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
@@ -45,6 +45,7 @@ Features
 - Modules for hbacsvcgroup management
 - Modules for host management
 - Modules for hostgroup management
+- Modules for idrange management
 - Modules for location management
 - Modules for permission management
 - Modules for privilege management
@@ -53,6 +54,8 @@ Features
 - Modules for self service management
 - Modules for server management
 - Modules for service management
+- Modules for service delegation rule management
+- Modules for service delegation target management
 - Modules for sudocmd management
 - Modules for sudocmdgroup management
 - Modules for sudorule management
@@ -166,6 +169,21 @@ cp -rp tests %{buildroot}%{_datadir}/ansible-freeipa/
 %{_datadir}/ansible-freeipa/requirements-tests.txt
 
 %changelog
+* Fri Apr 29 2022 Thomas Woerner <twoerner@redhat.com> - 1.7.0-1
+- Update to version 1.7.0
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.7.0
+  Resolves: RHBZ#2080321
+- New idrange management module.
+  Resolves: RHBZ#1921545
+- Not able to update empty descriptions in automount maps.a
+  Resolves: RHBZ#2048552
+- New servicedelegationrule management module.
+  Resolves: RHBZ#2069170
+- New servicedelegationtarget management module.
+  Resolves: RHBZ#2069172
+- Add support for managing idoverrideusers in ipagroup.
+  Resolves: RHBZ#2069173
+
 * Thu Jan 27 2022 Thomas Woerner <twoerner@redhat.com> - 1.6.3-1
 - Update to version 1.6.3
   https://github.com/freeipa/ansible-freeipa/releases/tag/v1.6.3
