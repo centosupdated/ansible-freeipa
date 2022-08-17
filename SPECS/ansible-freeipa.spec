@@ -7,7 +7,7 @@
 
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
-Version: 1.8.2
+Version: 1.8.3
 Release: 1%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
@@ -177,6 +177,13 @@ cp -rp tests %{buildroot}%{_datadir}/ansible-freeipa/
 %{_datadir}/ansible-freeipa/requirements-tests.txt
 
 %changelog
+* Tue Aug 16 2022 Thomas Woerner <twoerner@redhat.com> - 1.8.3-1
+- Update to version 1.8.3
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.8.3
+  Related: RHBZ#2080321
+- Fixes replica deployment issue for domains without SID support.
+  Related: RHBZ#2110491
+
 * Thu Jul 28 2022 Thomas Woerner <twoerner@redhat.com> - 1.8.2-1
 - Update to version 1.8.2
   https://github.com/freeipa/ansible-freeipa/releases/tag/v1.8.2
