@@ -7,7 +7,7 @@
 
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
-Version: 1.8.3
+Version: 1.8.4
 Release: 1%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
@@ -15,8 +15,9 @@ Source: https://github.com/freeipa/ansible-freeipa/archive/v%{version}.tar.gz#/%
 BuildArch: noarch
 
 %description
-Ansible roles and playbooks to install and uninstall FreeIPA servers, replicas
-and clients. Also modules management.
+Ansible roles to install and uninstall FreeIPA servers, replicas and clients,
+roles for backups and SmartCard configuration, modules for management and also
+playbooks for all roles and modules.
 
 Note: The Ansible playbooks and roles require a configured Ansible environment
 where the Ansible nodes are reachable and are properly set up to have an IP
@@ -177,6 +178,17 @@ cp -rp tests %{buildroot}%{_datadir}/ansible-freeipa/
 %{_datadir}/ansible-freeipa/requirements-tests.txt
 
 %changelog
+* Mon Sep 12 2022 Thomas Woerner <twoerner@redhat.com> - 1.8.4-1
+- Update to version 1.8.4
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.8.4
+  Resolves: RHBZ#2125591
+- 'ansible-doc' -l lists most idm modules as 'UNDOCUMENTED'
+  Resolves: RHBZ#2121362
+- ansible-freeipa Replica Install Setup DNS fails
+  Resolves: RHBZ#2120415
+- ipaconfig does not support SID and netbios attributes
+  Resolves: RHBZ#2069174
+
 * Tue Aug 16 2022 Thomas Woerner <twoerner@redhat.com> - 1.8.3-1
 - Update to version 1.8.3
   https://github.com/freeipa/ansible-freeipa/releases/tag/v1.8.3
