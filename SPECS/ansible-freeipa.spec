@@ -7,7 +7,7 @@
 
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
-Version: 1.6.3
+Version: 1.8.3
 Release: 1%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
@@ -32,6 +32,7 @@ Features
 - One-time-password (OTP) support for client installation
 - Repair mode for clients
 - Backup and restore, also to and from controller
+- Smartcard setup for servers and clients
 - Modules for automembership rule management
 - Modules for automount key management
 - Modules for automount location management
@@ -48,6 +49,7 @@ Features
 - Modules for hbacsvcgroup management
 - Modules for host management
 - Modules for hostgroup management
+- Modules for idrange management
 - Modules for location management
 - Modules for permission management
 - Modules for privilege management
@@ -56,6 +58,8 @@ Features
 - Modules for self service management
 - Modules for server management
 - Modules for service management
+- Modules for service delegation rule management
+- Modules for service delegation target management
 - Modules for sudocmd management
 - Modules for sudocmdgroup management
 - Modules for sudorule management
@@ -140,6 +144,10 @@ cp -rp roles/ipaclient %{buildroot}%{_datadir}/ansible/roles/
 cp -rp roles/ipaclient/README.md README-client.md
 cp -rp roles/ipabackup %{buildroot}%{_datadir}/ansible/roles/
 cp -rp roles/ipabackup/README.md README-backup.md
+cp -rp roles/ipasmartcard_server %{buildroot}%{_datadir}/ansible/roles/
+cp -rp roles/ipasmartcard_server/README.md README-smartcard_server.md
+cp -rp roles/ipasmartcard_client %{buildroot}%{_datadir}/ansible/roles/
+cp -rp roles/ipasmartcard_client/README.md README-smartcard_client.md
 install -m 755 -d %{buildroot}%{_datadir}/ansible/plugins/
 cp -rp plugins/* %{buildroot}%{_datadir}/ansible/plugins/
 
@@ -155,6 +163,8 @@ cp -rp tests %{buildroot}%{_datadir}/ansible-freeipa/
 %{_datadir}/ansible/roles/ipareplica
 %{_datadir}/ansible/roles/ipaclient
 %{_datadir}/ansible/roles/ipabackup
+%{_datadir}/ansible/roles/ipasmartcard_server
+%{_datadir}/ansible/roles/ipasmartcard_client
 %{_datadir}/ansible/plugins/doc_fragments
 %{_datadir}/ansible/plugins/module_utils
 %{_datadir}/ansible/plugins/modules
@@ -169,6 +179,54 @@ cp -rp tests %{buildroot}%{_datadir}/ansible-freeipa/
 %{_datadir}/ansible-freeipa/requirements-tests.txt
 
 %changelog
+* Tue Aug 16 2022 Thomas Woerner <twoerner@redhat.com> - 1.8.3-1
+- Update to version 1.8.3
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.8.3
+  Related: RHBZ#2080322
+- Fixes replica deployment issue for domains without SID support.
+  Related: RHBZ#2110478
+
+* Thu Jul 28 2022 Thomas Woerner <twoerner@redhat.com> - 1.8.2-1
+- Update to version 1.8.2
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.8.2
+  Related: RHBZ#2080322
+- SIDs are always generated for server and replica deployments
+  Resolves: RHBZ#2110478
+- Random Serial Numbers are not enabled by default any more
+  Resolves: RHBZ#2110523
+- Fixes comparison of bool values in IPA 4.9.10+ for ipadnsconfig
+  Resolves: RHBZ#2110538
+
+* Thu Jul  7 2022 Thomas Woerner <twoerner@redhat.com> - 1.8.1-1
+- Update to version 1.8.1
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.8.1
+  Related: RHBZ#2080322
+- ipa server deploys failing with latest IPA compose
+  Resolves: RHBZ#2103924
+- ipaserver_external_cert_files failes to copy with ansible 2.13
+  Resolves: RHBZ#2104142
+
+* Fri Jun 24 2022 Thomas Woerner <twoerner@redhat.com> - 1.8.0-1
+- idrange: Fix usage of dom_name when idrange doesn't exist.
+  Resolves: RHBZ#2086994
+- smartcard roles for ansible-freeipa
+  Resolves: RHBZ#2076567
+
+* Fri Apr 29 2022 Thomas Woerner <twoerner@redhat.com> - 1.7.0-1
+- Update to version 1.7.0
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.7.0
+  Resolves: RHBZ#2080322
+- New idrange management module.
+  Resolves: RHBZ#2069188
+- Not able to update empty descriptions in automount maps.a
+  Resolves: RHBZ#2050179
+- New servicedelegationrule management module.
+  Resolves: RHBZ#2069179
+- New servicedelegationtarget management module.
+  Resolves: RHBZ#2069180
+- Add support for managing idoverrideusers in ipagroup.
+  Resolves: RHBZ#2069183
+
 * Thu Jan 27 2022 Thomas Woerner <twoerner@redhat.com> - 1.6.3-1
 - Update to version 1.6.3
   https://github.com/freeipa/ansible-freeipa/releases/tag/v1.6.3
