@@ -7,18 +7,11 @@
 
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
-Version: 1.6.3
-Release: 2%{?dist}
+Version: 1.8.3
+Release: 1%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
 Source: https://github.com/freeipa/ansible-freeipa/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
-Patch1: ansible-freeipa-1.6.3-ipatrust-Set-valid-choices-for-trust_type_PR808_RHBZ#2132967.patch
-Patch2: ansible-freeipa-1.6.3-ipatrust-fix-range_type-and-test-enhancement_PR810_RHBZ#2132967.patch
-Patch3: ansible-freeipa-1.6.3-ipaserver-ipareplica-Always-generate-SIDs_PR866_RHBZ#2132970.patch
-Patch4: ansible-freeipa-1.6.3-ipareplica-ipareplica_setup_adtrust-fails-while-upda_PR877_RHBZ#2132970.patch
-Patch5: ansible-freeipa-1.6.3-ipaserver-Add-missing-idstart-check_de8911a_RHBZ#2132975.patch
-Patch6: ansible-freeipa-1.6.3-ipaserver-ipareplica-Add-isatty-method-to-AnsibleMod_707777_RHBZ#2132989.patch
-Patch7: ansible-freeipa-1.6.3-ipaconfig-Add-support-for-SID-related-attributes_3c8d6c7_RHBZ#2132995.patch
 BuildArch: noarch
 
 %description
@@ -36,6 +29,7 @@ Features
 - One-time-password (OTP) support for client installation
 - Repair mode for clients
 - Backup and restore, also to and from controller
+- Smartcard setup for servers and clients
 - Modules for automembership rule management
 - Modules for automount key management
 - Modules for automount location management
@@ -52,6 +46,7 @@ Features
 - Modules for hbacsvcgroup management
 - Modules for host management
 - Modules for hostgroup management
+- Modules for idrange management
 - Modules for location management
 - Modules for permission management
 - Modules for privilege management
@@ -60,6 +55,8 @@ Features
 - Modules for self service management
 - Modules for server management
 - Modules for service management
+- Modules for service delegation rule management
+- Modules for service delegation target management
 - Modules for sudocmd management
 - Modules for sudocmdgroup management
 - Modules for sudorule management
@@ -67,6 +64,7 @@ Features
 - Modules for trust management
 - Modules for user management
 - Modules for vault management
+
 
 Supported FreeIPA Versions
 
@@ -116,13 +114,6 @@ to get the needed requrements to run the tests.
 %prep
 %setup -q
 # Do not create backup files with patches
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
-%patch7 -p1
 
 # Fix python modules and module utils:
 # - Remove shebang
@@ -151,6 +142,10 @@ cp -rp roles/ipaclient %{buildroot}%{_datadir}/ansible/roles/
 cp -rp roles/ipaclient/README.md README-client.md
 cp -rp roles/ipabackup %{buildroot}%{_datadir}/ansible/roles/
 cp -rp roles/ipabackup/README.md README-backup.md
+cp -rp roles/ipasmartcard_server %{buildroot}%{_datadir}/ansible/roles/
+cp -rp roles/ipasmartcard_server/README.md README-smartcard_server.md
+cp -rp roles/ipasmartcard_client %{buildroot}%{_datadir}/ansible/roles/
+cp -rp roles/ipasmartcard_client/README.md README-smartcard_client.md
 install -m 755 -d %{buildroot}%{_datadir}/ansible/plugins/
 cp -rp plugins/* %{buildroot}%{_datadir}/ansible/plugins/
 
@@ -166,6 +161,8 @@ cp -rp tests %{buildroot}%{_datadir}/ansible-freeipa/
 %{_datadir}/ansible/roles/ipareplica
 %{_datadir}/ansible/roles/ipaclient
 %{_datadir}/ansible/roles/ipabackup
+%{_datadir}/ansible/roles/ipasmartcard_server
+%{_datadir}/ansible/roles/ipasmartcard_client
 %{_datadir}/ansible/plugins/doc_fragments
 %{_datadir}/ansible/plugins/module_utils
 %{_datadir}/ansible/plugins/modules
@@ -180,17 +177,53 @@ cp -rp tests %{buildroot}%{_datadir}/ansible-freeipa/
 %{_datadir}/ansible-freeipa/requirements-tests.txt
 
 %changelog
-* Mon Oct 10 2022 Thomas Woerner <twoerner@redhat.com> - 1.6.3-2
-- ipatrust: fix range_type and set valid choices for trust_type
-  Resolves: RHBZ#2132967
-- ipaserver/ipareplica: Always generate SIDs
-  Resolves: RHBZ#2132970
-- ipaserver: Add missing idstart check
-  Resolves: RHBZ#2132975
-- ansible-freeipa Replica Install Setup DNS fails
-  Resolves: RHBZ#2132989
-- ipaconfig does not support SID and netbios attributes
-  Resolves: RHBZ#2132995
+* Tue Aug 16 2022 Thomas Woerner <twoerner@redhat.com> - 1.8.3-1
+- Update to version 1.8.3
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.8.3
+  Related: RHBZ#2080321
+- Fixes replica deployment issue for domains without SID support.
+  Related: RHBZ#2110491
+
+* Thu Jul 28 2022 Thomas Woerner <twoerner@redhat.com> - 1.8.2-1
+- Update to version 1.8.2
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.8.2
+  Related: RHBZ#2080321
+- SIDs are always generated for server and replica deployments
+  Resolves: RHBZ#2110491
+- Random Serial Numbers are not enabled by default any more
+  Resolves: RHBZ#2110526
+- Fixes comparison of bool values in IPA 4.9.10+ for ipadnsconfig
+  Resolves: RHBZ#2110539
+
+* Thu Jul  7 2022 Thomas Woerner <twoerner@redhat.com> - 1.8.1-1
+- Update to version 1.8.1
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.8.1
+  Related: RHBZ#2080321
+- ipa server deploys failing with latest IPA compose
+  Resolves: RHBZ#2103928
+- ipaserver_external_cert_files failes to copy with ansible 2.13
+  Resolves: RHBZ#2104842
+
+* Fri Jun 24 2022 Thomas Woerner <twoerner@redhat.com> - 1.8.0-1
+- idrange: Fix usage of dom_name when idrange doesn't exist.
+  Resolves: RHBZ#2086993
+- smartcard roles for ansible-freeipa
+  Resolves: RHBZ#2076554
+
+* Fri Apr 29 2022 Thomas Woerner <twoerner@redhat.com> - 1.7.0-1
+- Update to version 1.7.0
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.7.0
+  Resolves: RHBZ#2080321
+- New idrange management module.
+  Resolves: RHBZ#1921545
+- Not able to update empty descriptions in automount maps.a
+  Resolves: RHBZ#2048552
+- New servicedelegationrule management module.
+  Resolves: RHBZ#2069170
+- New servicedelegationtarget management module.
+  Resolves: RHBZ#2069172
+- Add support for managing idoverrideusers in ipagroup.
+  Resolves: RHBZ#2069173
 
 * Thu Jan 27 2022 Thomas Woerner <twoerner@redhat.com> - 1.6.3-1
 - Update to version 1.6.3
