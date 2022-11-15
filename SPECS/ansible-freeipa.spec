@@ -8,10 +8,16 @@
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
 Version: 1.8.3
-Release: 1%{?dist}
+Release: 2%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
 Source: https://github.com/freeipa/ansible-freeipa/archive/v%{version}.tar.gz#/%{name}-%{version}.tar.gz
+Patch1: ansible-freeipa-1.8.3-ipaserver-Add-missing-idstart-check_de8911a_RHBZ#2132974.patch
+Patch2: ansible-freeipa-1.8.3-ipaserver-ipareplica-Add-isatty-method-to-AnsibleMod_707777_RHBZ#2132988.patch
+Patch3: ansible-freeipa-1.8.3-ipaconfig-Add-support-for-SID-related-attributes_3c8d6c7_RHBZ#2132994.patch
+Patch4: ansible-freeipa-1.8.3-ipaconfig-Fix-fail_json-calls_rhbz#2135753.patch
+Patch5: ansible-freeipa-1.8.3-ipaconfig-Do-not-allow-enable_sid-set-to-False_rhbz#2135754.patch
+Patch6: ansible-freeipa-1.8.3-ipaconfig-Do-not-require-enable_sid-for-add_sids-or-_RHBZ#2135775.patch
 BuildArch: noarch
 %if 0%{?fedora} >= 35 || 0%{?rhel} >= 9
 Requires: ansible-core
@@ -116,6 +122,12 @@ to get the needed requrements to run the tests.
 %prep
 %setup -q
 # Do not create backup files with patches
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
+%patch6 -p1
 
 # Fix python modules and module utils:
 # - Remove shebang
@@ -179,6 +191,20 @@ cp -rp tests %{buildroot}%{_datadir}/ansible-freeipa/
 %{_datadir}/ansible-freeipa/requirements-tests.txt
 
 %changelog
+-* Tue Oct 18 2022 Thomas Woerner <twoerner@redhat.com> - 1.8.3-2
+- ipaserver: Add missing idstart check
+  Resolves: RHBZ#2132976
+- Replica Install Setup DNS fails
+  Resolves: RHBZ#2132990
+- ipaconfig: Add support for SID related attributes
+  Resolves: RHBZ#2132996
+- paconfig: Fix fail_json calls
+  Resolves: RHBZ#2135756
+- ipaconfig: Do not allow enable_sid set to False
+  Resolves: RHBZ#2135757
+- ipaconfig: Do not require enable_sid for add_sids or netbios_name
+  Resolves: RHBZ#2135776
+
 * Tue Aug 16 2022 Thomas Woerner <twoerner@redhat.com> - 1.8.3-1
 - Update to version 1.8.3
   https://github.com/freeipa/ansible-freeipa/releases/tag/v1.8.3
