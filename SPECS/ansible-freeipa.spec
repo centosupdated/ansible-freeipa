@@ -7,7 +7,7 @@
 
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
-Version: 1.8.4
+Version: 1.9.0
 Release: 1%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
@@ -49,6 +49,7 @@ Features
 - Modules for hostgroup management
 - Modules for idrange management
 - Modules for location management
+- Modules for netgroup management
 - Modules for permission management
 - Modules for privilege management
 - Modules for pwpolicy management
@@ -65,7 +66,6 @@ Features
 - Modules for trust management
 - Modules for user management
 - Modules for vault management
-
 
 Supported FreeIPA Versions
 
@@ -86,8 +86,6 @@ Requirements
 
   Controller
   - Ansible version: 2.8+ (ansible-freeipa is an Ansible Collection)
-  - /usr/bin/kinit is required on the controller if a one time password (OTP)
-    is used
 
   Node
   - Supported FreeIPA version (see above)
@@ -119,13 +117,13 @@ to get the needed requrements to run the tests.
 # Fix python modules and module utils:
 # - Remove shebang
 # - Remove execute flag
-for i in roles/ipa*/library/*.py roles/ipa*/module_utils/*.py plugins/*/*.py; do
+for i in roles/ipa*/library/*.py roles/ipa*/module_utils/*.py plugins/*/*.py;
+do
     sed -i '1{/\/usr\/bin\/python*/d;}' $i
     chmod a-x $i
 done
 
-for i in utils/*.py utils/ansible-ipa-*-install utils/new_module \
-         utils/changelog utils/ansible-doc-test;
+for i in utils/*.py utils/new_module utils/changelog utils/ansible-doc-test;
 do
     sed -i '{s@/usr/bin/python*@%{python}@}' $i
 done
@@ -178,6 +176,29 @@ cp -rp tests %{buildroot}%{_datadir}/ansible-freeipa/
 %{_datadir}/ansible-freeipa/requirements-tests.txt
 
 %changelog
+* Wed Dec  7 2022 Thomas Woerner <twoerner@redhat.com> - 1.9.0-1
+- Update to version 1.9.0
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.9.0
+  Related: RHBZ#2125591
+- pwpolicy: Add support for password check and grace limit
+  Resolves: RHBZ#2015288
+- ipaconfig: Do not allow enable_sid set to False
+  Resolves: RHBZ#2127447
+- ipaclient: No kinit on controller for deployment using OTP
+  Resolves: RHBZ#2127885
+- ipaclient: Configure DNS resolver
+  Resolves: RHBZ#2127894
+- New netgroup management module
+  Resolves: RHBZ#2127908
+- sudorule: Add support for 'hostmask' parameter
+  Resolves: RHBZ#2127912
+- ipaconfig: Fix fail_json calls
+  Resolves: RHBZ#2128460
+- ipaconfig: Do not require enable_sid for add_sids or netbios_name
+  Resolves: RHBZ#2134530
+- ipaserver: Add missing idstart check
+  Resolves: RHBZ#2132729
+
 * Mon Sep 12 2022 Thomas Woerner <twoerner@redhat.com> - 1.8.4-1
 - Update to version 1.8.4
   https://github.com/freeipa/ansible-freeipa/releases/tag/v1.8.4
