@@ -7,7 +7,7 @@
 
 Summary: Roles and playbooks to deploy FreeIPA servers, replicas and clients
 Name: ansible-freeipa
-Version: 1.9.0
+Version: 1.9.2
 Release: 1%{?dist}
 URL: https://github.com/freeipa/ansible-freeipa
 License: GPLv3+
@@ -176,6 +176,22 @@ cp -rp tests %{buildroot}%{_datadir}/ansible-freeipa/
 %{_datadir}/ansible-freeipa/requirements-tests.txt
 
 %changelog
+* Tue Jan 31 2023 Thomas Woerner <twoerner@redhat.com> - 1.9.2-1
+- Update to version 1.9.2
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.9.2
+  Resolves: RHBZ#2125591
+- ipabackup: Use ipabackup_item again in copy_backup_to_server
+  Resolves: RHBZ#2165951
+
+* Mon Jan 30 2023 Thomas Woerner <twoerner@redhat.com> - 1.9.1-1
+- Update to version 1.9.1
+  https://github.com/freeipa/ansible-freeipa/releases/tag/v1.9.1
+  Resolves: RHBZ#2125591
+- pwpolicy: Allow clearing policy values
+  Resolves: RHBZ#2150332
+- Use netgroup_find instead of netgroup_show to workaround IPA bug
+  Resolves: RHBZ#2144724
+
 * Wed Dec  7 2022 Thomas Woerner <twoerner@redhat.com> - 1.9.0-1
 - Update to version 1.9.0
   https://github.com/freeipa/ansible-freeipa/releases/tag/v1.9.0
